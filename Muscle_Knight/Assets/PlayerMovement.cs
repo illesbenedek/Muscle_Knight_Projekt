@@ -40,12 +40,9 @@ public class PlayerMovement : MonoBehaviour
     //Wall slide
     bool isWallJumping;
     float wallJumpDirection;
-    float wallJumpTime = 0.5f;
+    float wallJumpTime = 0.15f;
     float wallJumpTimer;
     public Vector2 wallJumpPower = new Vector2(5f, 10f);
-
-
-
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -59,7 +56,6 @@ public class PlayerMovement : MonoBehaviour
     {
         groundCheck();
         Gravity();
-        Flip();
         WallSlide();
         WallJump();
 
@@ -89,29 +85,30 @@ public class PlayerMovement : MonoBehaviour
     }
 
     public void Jump(InputAction.CallbackContext context) {
-        if (jumpsRemaining > 0)
-        {
-            if (context.performed)
+         if (jumpsRemaining > 0)
             {
-                // Teljes ugrás indítása az ugrás gomb megnyomásakor
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpPower);
-                jumpsRemaining--;
-            }
-            else if (context.canceled)
-            {
-                //Változó magasságú ugrás: ha korábban elengedjük a gombot, csökkentjük a felfelé ívelõ sebességet
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
-                jumpsRemaining--;
+                if (context.performed && isGrounded)
+                {
+                    // Teljes ugrás indítása az ugrás gomb megnyomásakor
+                    rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpPower);
+                    jumpsRemaining--;
+                }
+                else if (context.canceled)
+                {
+                    //Változó magasságú ugrás: ha korábban elengedjük a gombot, csökkentjük a felfelé menõ sebességet
+                    rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * 0.5f);
+                    jumpsRemaining--;
 
-            }
-        }
+                }
+         }
+
         //Walljump
         if(context.performed && wallJumpTimer > 0f)
         {
             isWallJumping = true;
-            rb.linearVelocity = new Vector2(wallJumpDirection * wallJumpPower.x, wallJumpPower.y); //falról elugrás -T.
+            rb.linearVelocity = new Vector2(wallJumpDirection * (wallJumpPower.x / 1.05f), wallJumpPower.y); //falról elugrás -T.
             wallJumpTimer = 0;
-            Invoke(nameof(CancelWallJump), wallJumpTime + 0.1f); //Walljump 0.5f-ig tart, és újra használhatod 0.6f után.
+            Invoke(nameof(CancelWallJump), wallJumpTime + 0.15f); //Walljump a megadott idejig tart, és újra használhatod a + 0.1f után.
 
             //ugársokor forduljon meg a karakter
 
@@ -158,7 +155,7 @@ public class PlayerMovement : MonoBehaviour
         if (isWallSliding)
         {
             isWallJumping = false;
-            wallJumpDirection = - transform.localScale.x; //ellentétes irányba ugrik azért van ott az a minusz jel "- transform" -T.
+            wallJumpDirection = -transform.localScale.x; //ellentétes irányba ugrik azért van ott az a minusz jel "- transform" -T.
             wallJumpTimer = wallJumpTime;
 
             CancelInvoke(nameof(CancelWallJump));
