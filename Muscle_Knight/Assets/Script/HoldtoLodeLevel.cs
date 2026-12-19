@@ -27,7 +27,8 @@ public class HoldtoLodeLevel : MonoBehaviour
             holdTimer += Time.deltaTime;
             fillcircle.fillAmount = holdTimer / holdDuration;
 
-            if (holdTimer >= holdDuration) {
+            if (holdTimer >= holdDuration)
+            {
                 if (OnHoldComplite != null)
                 {
                     OnHoldComplite.Invoke();
@@ -38,7 +39,7 @@ public class HoldtoLodeLevel : MonoBehaviour
 
             }
         }
-        
+
     }
 
 
@@ -57,11 +58,9 @@ public class HoldtoLodeLevel : MonoBehaviour
 
     public void ResetHoldig()
     {
-        isHolding =false;
+        isHolding = false;
         holdTimer = 0;
-        fillcircle.fillAmount=0;
+        fillcircle.fillAmount = 0;
     }
 
 }
-
-

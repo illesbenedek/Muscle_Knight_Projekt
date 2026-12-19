@@ -4,7 +4,8 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class Gamecontroler : MonoBehaviour {
+public class Gamecontroler : MonoBehaviour
+{
 
     int progressAmount;
     public Slider progressSlider;
@@ -16,7 +17,7 @@ public class Gamecontroler : MonoBehaviour {
     void Start()
     {
         progressAmount = 0;
-        progressSlider.value = 0;
+        progressSlider.value = progressAmount;
         Gem.OnGemCollect += IncreassProgressAmount;
         HoldtoLodeLevel.OnHoldComplite += LodeNextLevel;
         LodCanvas.SetActive(false);
@@ -26,16 +27,20 @@ public class Gamecontroler : MonoBehaviour {
     void IncreassProgressAmount(int amount)
     {
         progressAmount += amount;
-        progressSlider.value = progressAmount;
+
         if (progressAmount >= 100)
         {
             progressAmount = 100;
-            progressSlider.value = progressAmount;
             LodCanvas.SetActive(true);
             Debug.Log("Level Complite");
         }
+
+        if (progressSlider != null)
+        {
+            progressSlider.value = progressAmount;
+        }
     }
-   void LodeNextLevel()
+    void LodeNextLevel()
     {
         int nextLevelsIndex = (curentLevelIndex == levels.Count - 1) ? 0 : curentLevelIndex + 1;
 

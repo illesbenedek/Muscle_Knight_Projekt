@@ -7,7 +7,10 @@ public class Gem : MonoBehaviour, IItem
     public int worth = 5;
     public void Collect()
     {
-        OnGemCollect.Invoke(worth);
+        if (OnGemCollect != null)
+        {
+            OnGemCollect.Invoke(worth);
+        }
         Destroy(gameObject);
     }
 }
