@@ -5,7 +5,14 @@ public class Enemy : MonoBehaviour
     public Transform paleyr;
     public float chaseSpeed = 1.0f;
     public float jumpForce = 2f;
+
+    public int health = 30;
+
     public LayerMask grundLayer;
+
+    public float knockbackTime = 0.3f;
+
+    private float knockbackTimer;
 
     private Rigidbody2D rb;
     private bool isGrunded;
@@ -16,12 +23,17 @@ public class Enemy : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-    rb = GetComponent<Rigidbody2D>();    
+        rb = GetComponent<Rigidbody2D>();
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (knockbackTimer > 0)
+        {
+            knockbackTimer -= Time.deltaTime;
+            return;
+        }
         // 1. Megvizsgálja, hogy a karakter a földön van-e: lefelé küld egy 1 egység hosszú sugarat (Raycast), 
         // és ha eltalálja a megadott 'grundLayer' réteget, az 'isGrunded' értéke igaz (true lesz).
         isGrunded = Physics2D.Raycast(transform.position, Vector2.down, 1f, grundLayer);
@@ -83,6 +95,27 @@ public class Enemy : MonoBehaviour
             rb.AddForce(new Vector2(jumpDirection.x, jumpForce), ForceMode2D.Impulse);
         }
     }
-}
 
+ 
+
+    public void TakeDamage(int damage)
+    {
+        health -= damage;
+
+        if (health <= 0)
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    public void Knockback(Vector2 direction, float force)
+    {
+        knockbackTimer = knockbackTime;
+        rb.linearVelocity = Vector2.zero;
+        rb.AddForce(direction * force, ForceMode2D.Impulse);
+    }
+
+
+
+}
 
