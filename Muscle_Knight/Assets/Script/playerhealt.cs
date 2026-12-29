@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Collections;
+using System;
 
 public class playerhealt : MonoBehaviour
 {
@@ -9,15 +10,19 @@ public class playerhealt : MonoBehaviour
 
     public HeartUI heartUI;
 
+    public static event Action OnplayerDiea;
+
     private SpriteRenderer spriteRenderer;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        curentHealth = maxHealt;
-        heartUI.SetMaxHearts(maxHealt);
-        
+        ResetHelt();
+
+
         spriteRenderer = GetComponent<SpriteRenderer>();
-        
+        Gamecontroler.OnReset += ResetHelt;
+
+
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -35,12 +40,22 @@ public class playerhealt : MonoBehaviour
         heartUI.UpdateHearts(curentHealth);
 
         StartCoroutine(FlasRead());
-        if (curentHealth <= 0) { 
-        
-        
-        
-        }
+        if (curentHealth <= 0) {
 
+            OnplayerDiea.Invoke();
+            
+
+
+
+        }
+        
+
+    }
+
+    void ResetHelt()
+    {
+        curentHealth = maxHealt;
+        heartUI.SetMaxHearts(maxHealt);
     }
 
     private IEnumerator FlasRead()
